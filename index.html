@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF6B6B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>20 Lagu Ceria Anak</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --primary: #FF6B6B;
+      --secondary: #4ECDC4;
+      --accent: #FFE66D;
+      --purple: #845EC2;
+      --bg: #FFF9F0;
+      --text: #2D3142;
+      --card-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ============ LOCK SCREEN ============ */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #FF9A9E 0%, #FAD0C4 50%, #A18CD1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #lock-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.05);
+    }
+
+    .lock-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    }
+
+    .lock-card.shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+
+    .lock-emoji {
+      font-size: 52px;
+      margin-bottom: 6px;
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .lock-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .lock-subtitle {
+      margin: 6px 0 16px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .pin-input-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    #pin-input {
+      width: 100%;
+      padding: 12px 42px 12px 16px;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 6px;
+      border: 3px solid #E2E8F0;
+      border-radius: 16px;
+      outline: none;
+      background: #F8FAFC;
+      color: var(--text);
+    }
+
+    #pin-input:focus {
+      border-color: var(--secondary);
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .lock-error {
+      color: #E53E3E;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .key-btn {
+      background: #F1F5F9;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 3px 0 #CBD5E1;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .key-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #CBD5E1;
+    }
+
+    .key-btn.clear { background: #FEE2E2; color: #DC2626; box-shadow: 0 3px 0 #FECACA; }
+    .key-btn.del { background: #FEF3C7; color: #D97706; box-shadow: 0 3px 0 #FDE68A; }
+
+    .unlock-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 107, 107, 0.35);
+    }
+
+    .default-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #64748B;
+      background: #F1F5F9;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    /* ============ MAIN APP ============ */
+    #app-container {
+      display: none;
+      padding-bottom: 125px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+      color: white;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 28px;
+      background: rgba(255,255,255,0.25);
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.22);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 16px;
+      border: none;
+      font-size: 14px;
+      outline: none;
+      background: rgba(255,255,255,0.95);
+      color: var(--text);
+    }
+
+    .controls-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 16px 6px;
+      scrollbar-width: none;
+    }
+    .controls-strip::-webkit-scrollbar { display: none; }
+
+    .pill {
+      white-space: nowrap;
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: 2px solid #E2E8F0;
+      background: white;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748B;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+    }
+
+    .extra-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 16px 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-mini {
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 2px solid #E2E8F0;
+      background: white;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mp3-btn {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--purple);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ============ SONG LIST ============ */
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      padding: 8px 16px 20px;
+    }
+
+    .song-card {
+      background: white;
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .song-card:active { transform: scale(0.98); }
+
+    .song-card.playing {
+      border-color: var(--primary);
+      background: #FFF5F5;
+    }
+
+    .song-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .song-num {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      background: var(--text);
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+
+    .song-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .song-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-meta {
+      font-size: 12px;
+      color: #64748B;
+      margin: 0;
+    }
+
+    .fav-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    /* ============ MINI PLAYER ============ */
+    #mini-player {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: linear-gradient(135deg, #2D3142, #4F5D75);
+      color: white;
+      border-radius: 22px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      cursor: pointer;
+    }
+
+    .mini-emoji {
+      font-size: 30px;
+      background: rgba(255,255,255,0.15);
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-emoji.dancing {
+      animation: dance 0.6s infinite alternate;
+    }
+
+    @keyframes dance {
+      from { transform: rotate(-8deg) scale(1); }
+      to { transform: rotate(8deg) scale(1.1); }
+    }
+
+    .mini-text { flex: 1; min-width: 0; }
+    .mini-title { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-sub { font-size: 11px; color: #CBD5E1; }
+
+    .mini-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* ============ FULL PLAYER MODAL ============ */
+    #full-player {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #FFF5F5 0%, #FFF9F0 100%);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      padding: 16px 20px 24px;
+      overflow-y: auto;
+    }
+
+    #full-player.open { display: flex; }
+
+    .fp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .fp-close {
+      background: white;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fp-art {
+      text-align: center;
+      margin: 6px 0 10px;
+    }
+
+    .fp-emoji-box {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 10px;
+      border-radius: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 54px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+
+    .fp-emoji-box.dancing {
+      animation: dance 0.55s infinite alternate;
+    }
+
+    .fp-title { margin: 0; font-size: 21px; font-weight: 900; color: var(--text); }
+    .fp-cat { margin: 4px 0 0; font-size: 13px; color: #64748B; font-weight: 600; }
+
+    .lyrics-box {
+      flex: 1;
+      min-height: 170px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: white;
+      border-radius: 22px;
+      padding: 16px;
+      margin: 12px 0;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .lyric-line {
+      font-size: 15px;
+      line-height: 1.7;
+      margin: 6px 0;
+      color: #94A3B8;
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+
+    .lyric-line.active {
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 900;
+      transform: scale(1.03);
+    }
+
+    .progress-wrap {
+      margin: 6px 0 14px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 5px;
+    }
+
+    .fp-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-btn {
+      background: white;
+      border: 2px solid #E2E8F0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .ctrl-btn.active {
+      background: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+    }
+
+    .play-big {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+      color: white;
+      font-size: 26px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+      display: grid;
+      place-items: center;
+    }
+
+    .speed-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ============ MODALS ============ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: white;
+      border-radius: 24px;
+      padding: 22px;
+      width: 100%;
+      max-width: 380px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-box h3 { margin: 0 0 12px; color: var(--primary); }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #E2E8F0;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: #E2E8F0; color: var(--text); }
+    .btn-install { background: #10B981; color: white; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOCK SCREEN ================= -->
+  <div id="lock-screen">
+    <div class="lock-card" id="lock-card">
+      <div class="lock-emoji">🔐</div>
+      <h2 class="lock-title">Lagu Ceria Anak</h2>
+      <p class="lock-subtitle">Masukkan password / PIN untuk membuka aplikasi</p>
+
+      <div class="pin-input-wrap">
+        <input type="password" id="pin-input" placeholder="••••" autocomplete="off" />
+        <button class="toggle-eye" onclick="togglePinVisibility()" type="button">👁️</button>
+      </div>
+
+      <div class="lock-error" id="lock-error"></div>
+
+      <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn clear" onclick="clearPin()">C</button>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn del" onclick="backspacePin()">⌫</button>
+      </div>
+
+      <button class="unlock-btn" onclick="attemptUnlock()">Buka Aplikasi 🎵</button>
+      <div class="default-hint" id="default-hint">PIN awal bawaan: <b>1234</b></div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP ================= -->
+  <div id="app-container">
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🎶</div>
+          <div>
+            <h1>20 Lagu Ceria</h1>
+            <span>Musik & Lirik Anak</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openInstallModal()" title="Install Android">📲</button>
+          <button class="icon-btn" onclick="openPasswordModal()" title="Ubah Password">⚙️</button>
+          <button class="icon-btn" onclick="lockApp()" title="Kunci Aplikasi">🔒</button>
+        </div>
+      </div>
+      <input type="text" id="search-input" class="search-box" placeholder="🔍 Cari judul lagu ceria..." oninput="renderSongs()" />
+    </header>
+
+    <div class="controls-strip">
+      <button class="pill active" onclick="setFilter('all', this)">Semua (20)</button>
+      <button class="pill" onclick="setFilter('Nusantara', this)">🇮🇩 Nusantara</button>
+      <button class="pill" onclick="setFilter('Klasik Dunia', this)">🌍 Klasik Dunia</button>
+      <button class="pill" onclick="setFilter('Edukasi', this)">🌈 Edukasi</button>
+      <button class="pill" onclick="setFilter('fav', this)">❤️ Favorit</button>
+    </div>
+
+    <div class="extra-bar">
+      <select id="instrument-select" class="select-mini" onchange="changeInstrument(this.value)">
+        <option value="xylophone">🎹 Instrumen: Xylophone</option>
+        <option value="musicbox">🎵 Instrumen: Kotak Musik</option>
+        <option value="piano">🎼 Instrumen: Piano Lembut</option>
+      </select>
+
+      <input type="file" id="local-mp3-input" accept="audio/*" multiple style="display:none" onchange="handleLocalAudio(event)" />
+      <button class="mp3-btn" onclick="document.getElementById('local-mp3-input').click()">➕ Putar MP3 HP</button>
+    </div>
+
+    <div class="song-grid" id="song-grid"></div>
+  </div>
+
+  <!-- ================= MINI PLAYER ================= -->
+  <div id="mini-player" onclick="openFullPlayer()">
+    <div class="mini-emoji" id="mini-emoji">🎵</div>
+    <div class="mini-text">
+      <div class="mini-title" id="mini-title">Pilih Lagu</div>
+      <div class="mini-sub" id="mini-sub">Ketuk untuk lihat lirik</div>
+    </div>
+    <div class="mini-controls" onclick="event.stopPropagation()">
+      <button class="circle-btn" onclick="prevSong()">⏮</button>
+      <button class="circle-btn" id="mini-play-btn" onclick="togglePlay()">▶</button>
+      <button class="circle-btn" onclick="nextSong()">⏭</button>
+    </div>
+  </div>
+
+  <!-- ================= FULL PLAYER ================= -->
+  <div id="full-player">
+    <div class="fp-header">
+      <button class="fp-close" onclick="closeFullPlayer()">⬇ Tutup</button>
+      <span style="font-weight:800; font-size:13px; color:#64748B;">KARAOKE LIRIK CERIA</span>
+      <button class="fp-close" id="fp-fav-btn" onclick="toggleCurrentFav()">🤍</button>
+    </div>
+
+    <div class="fp-art">
+      <div class="fp-emoji-box" id="fp-emoji-box">🎵</div>
+      <h2 class="fp-title" id="fp-title">Judul Lagu</h2>
+      <p class="fp-cat" id="fp-cat">Kategori</p>
+    </div>
+
+    <div class="lyrics-box" id="lyrics-box"></div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar" onclick="seekAudio(event)">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="time-row">
+        <span id="time-elapsed">0:00</span>
+        <span id="time-total">0:00</span>
+      </div>
+    </div>
+
+    <div class="fp-controls">
+      <button class="ctrl-btn" id="shuffle-btn" onclick="toggleShuffle()" title="Acak">🔀</button>
+      <button class="ctrl-btn" onclick="prevSong()" title="Sebelumnya">⏮</button>
+      <button class="play-big" id="fp-play-btn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn" onclick="nextSong()" title="Berikutnya">⏭</button>
+      <button class="ctrl-btn" id="repeat-btn" onclick="toggleRepeat()" title="Ulang">🔁</button>
+    </div>
+
+    <div class="speed-row">
+      <button class="pill" onclick="setSpeed(0.8, this)">🐢 Pelan</button>
+      <button class="pill active" onclick="setSpeed(1.0, this)">😊 Normal</button>
+      <button class="pill" onclick="setSpeed(1.25, this)">🐰 Cepat</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL UBAH PASSWORD ================= -->
+  <div class="modal-backdrop" id="password-modal">
+    <div class="modal-box">
+      <h3>⚙️ Ubah Password Aplikasi</h3>
+      <input type="password" id="old-pass" class="modal-input" placeholder="Password saat ini" />
+      <input type="password" id="new-pass" class="modal-input" placeholder="Password baru (min. 4 karakter)" />
+      <input type="password" id="confirm-pass" class="modal-input" placeholder="Ulangi password baru" />
+      <div id="pass-msg" style="font-size:13px; font-weight:700; margin-bottom:8px;"></div>
+      <button class="btn-full btn-primary" onclick="saveNewPassword()">Simpan Password</button>
+      <button class="btn-full btn-secondary" onclick="closeModal('password-modal')">Batal</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL INSTALL ANDROID ================= -->
+  <div class="modal-backdrop" id="install-modal">
+    <div class="modal-box">
+      <h3>📲 Install di Android</h3>
+      <p style="font-size:13px; line-height:1.5; color:#475569;">
+        Aplikasi ini mendukung mode <b>PWA (Progressive Web App)</b> sehingga bisa di-install ke layar utama HP Android dan diputar <b>100% Offline</b>.
+      </p>
+      <button id="pwa-install-btn" class="btn-full btn-install" style="display:none;" onclick="triggerPWAInstall()">
+        ⬇️ Install Sekarang ke Android
+      </button>
+      <div style="background:#F8FAFC; padding:12px; border-radius:14px; font-size:12px; line-height:1.6; margin-top:10px; color:#334155;">
+        <b>Jika tombol di atas belum muncul:</b><br/>
+        1. Buka aplikasi ini melalui <b>Google Chrome</b> di Android (via HTTPS seperti GitHub Pages / Netlify Drop).<br/>
+        2. Ketuk ikon <b>titik tiga (⋮)</b> di pojok kanan atas Chrome.<br/>
+        3. Pilih <b>"Tambahkan ke layar utama"</b> atau <b>"Install aplikasi"</b>.
+      </div>
+      <button class="btn-full btn-secondary" onclick="closeModal('install-modal')">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. SISTEM PASSWORD / PIN LOCK
+       ============================================================ */
+    const PASS_KEY = 'lagu_ceria_app_password';
+    const PASS_CHANGED_KEY = 'lagu_ceria_pass_changed';
+
+    function getStoredPassword() {
+      return localStorage.getItem(PASS_KEY) || '1234';
+    }
+
+    if (localStorage.getItem(PASS_CHANGED_KEY) === 'true') {
+      document.getElementById('default-hint').style.display = 'none';
+    }
+
+    const pinInput = document.getElementById('pin-input');
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') attemptUnlock();
+    });
+
+    function pressKey(num) {
+      pinInput.value += num;
+      document.getElementById('lock-error').textContent = '';
+    }
+
+    function clearPin() {
+      pinInput.value = '';
+      document.getElementById('lock-error').textContent = '';
+    }
+
+    function backspacePin() {
+      pinInput.value = pinInput.value.slice(0, -1);
+    }
+
+    function togglePinVisibility() {
+      pinInput.type = pinInput.type === 'password' ? 'text' : 'password';
+    }
+
+    function attemptUnlock() {
+      const entered = pinInput.value.trim();
+      if (entered === getStoredPassword()) {
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('app-container').style.display = 'block';
+        pinInput.value = '';
+        document.getElementById('lock-error').textContent = '';
+      } else {
+        const card = document.getElementById('lock-card');
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        document.getElementById('lock-error').textContent = '❌ Password salah! Coba lagi.';
+        pinInput.value = '';
+      }
+    }
+
+    function lockApp() {
+      if (isPlaying) pausePlayback();
+      closeFullPlayer();
+      document.getElementById('lock-screen').classList.remove('hidden');
+      document.getElementById('app-container').style.display = 'none';
+    }
+
+    function openPasswordModal() {
+      document.getElementById('old-pass').value = '';
+      document.getElementById('new-pass').value = '';
+      document.getElementById('confirm-pass').value = '';
+      document.getElementById('pass-msg').textContent = '';
+      document.getElementById('password-modal').classList.add('open');
+    }
+
+    function saveNewPassword() {
+      const oldP = document.getElementById('old-pass').value.trim();
+      const newP = document.getElementById('new-pass').value.trim();
+      const confP = document.getElementById('confirm-pass').value.trim();
+      const msg = document.getElementById('pass-msg');
+
+      if (oldP !== getStoredPassword()) {
+        msg.style.color = '#DC2626';
+        msg.textContent = 'Password saat ini salah!';
+        return;
+      }
+      if (newP.length < 4) {
+        msg.style.color = '#DC2626';
+        msg.textContent = 'Password baru minimal 4 karakter!';
+        return;
+      }
+      if (newP !== confP) {
+        msg.style.color = '#DC2626';
+        msg.textContent = 'Konfirmasi password tidak cocok!';
+        return;
+      }
+
+      localStorage.setItem(PASS_KEY, newP);
+      localStorage.setItem(PASS_CHANGED_KEY, 'true');
+      document.getElementById('default-hint').style.display = 'none';
+      msg.style.color = '#16A34A';
+      msg.textContent = '✅ Password berhasil diperbarui!';
+      setTimeout(() => closeModal('password-modal'), 900);
+    }
+
+    function openInstallModal() {
+      document.getElementById('install-modal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    /* ============================================================
+       2. DATA 20 LAGU CERIA ANAK LENGKAP (LIRIK + MELODI)
+       ============================================================ */
+    const SONGS = [
+      {
+        id: 1,
+        title: "Bintang Berkilau",
+        category: "Klasik Dunia",
+        emoji: "⭐",
+        color: "#FFF3C4",
+        bpm: 110,
+        lyrics: [
+          "Bintang kecil di langit tinggi,",
+          "Berkilauan indah sekali,",
+          "Bagaikan berlian bercahaya,",
+          "Menghiasi malam yang ceria,",
+          "Bintang kecil di langit tinggi,",
+          "Berkilauan indah sekali!"
+        ],
+        notes: [
+          ['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],
+          ['G4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',1],['D4',2],
+          ['G4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',1],['D4',2],
+          ['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2]
+        ]
+      },
+      {
+        id: 2,
+        title: "Lagu A-B-C Ceria",
+        category: "Edukasi",
+        emoji: "🔤",
+        color: "#D1FAE5",
+        bpm: 115,
+        lyrics: [
+          "A - B - C - D - E - F - G,",
+          "H - I - J - K - L - M - N - O - P,",
+          "Q - R - S, T - U - V,",
+          "W - X, Y dan Z,",
+          "Sekarang aku tahu semua huruf,",
+          "Ayo bernyanyi bersama dengan ceria!"
+        ],
+        notes: [
+          ['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],['D4',0.5],['D4',0.5],['D4',0.5],['D4',0.5],['C4',2],
+          ['G4',1],['G4',1],['F4',2],['E4',1],['E4',1],['D4',2],
+          ['G4',1],['G4',0.5],['G4',0.5],['F4',2],['E4',1],['E4',1],['D4',2],
+          ['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2]
+        ]
+      },
+      {
+        id: 3,
+        title: "Kalau Kau Suka Hati",
+        category: "Klasik Dunia",
+        emoji: "👏",
+        color: "#FFE4E6",
+        bpm: 130,
+        lyrics: [
+          "Kalau kau suka hati tepuk tangan! (Prok prok)",
+          "Kalau kau suka hati tepuk tangan! (Prok prok)",
+          "Kalau kau suka hati mari kita lakukan,",
+          "Kalau kau suka hati tepuk tangan! (Prok prok)"
+        ],
+        notes: [
+          ['G4',0.5],['G4',0.5],['C5',1],['C5',1],['C5',1],['C5',1],['B4',0.5],['C5',0.5],['D5',2],['R',1],
+          ['G4',0.5],['G4',0.5],['D5',1],['D5',1],['D5',1],['D5',1],['C5',0.5],['D5',0.5],['E5',2],['R',1],
+          ['E5',0.5],['E5',0.5],['F5',1],['F5',1],['F5',1],['D5',1],['D5',1],['D5',1],['C5',1],['C5',1],['C5',1],['A4',1],['A4',1],
+          ['G4',0.5],['G4',0.5],['D5',1],['D5',1],['D5',1],['B4',1],['G4',1],['C5',2],['R',1]
+        ]
+      },
+      {
+        id: 4,
+        title: "Kepala Pundak Lutut Kaki",
+        category: "Edukasi",
+        emoji: "🤸",
+        color: "#E0E7FF",
+        bpm: 120,
+        lyrics: [
+          "Kepala pundak lutut kaki, lutut kaki,",
+          "Kepala pundak lutut kaki, lutut kaki,",
+          "Mata, telinga, mulut, dan hidung,",
+          "Kepala pundak lutut kaki, lutut kaki!"
+        ],
+        notes: [
+          ['G4',1],['G4',1],['G4',0.5],['E4',0.5],['G4',1],['A4',1],['G4',1],['E4',2],
+          ['D4',1],['D4',1],['G4',1],['E4',1],['C4',2],['R',2],
+          ['G4',1],['G4',1],['G4',0.5],['E4',0.5],['G4',1],['A4',1],['G4',1],['E4',2],
+          ['D4',1],['D4',1],['G4',1],['E4',1],['C4',2],['R',2],
+          ['A4',1.5],['A4',0.5],['A4',1],['G4',1],['F4',1],['G4',1],['A4',2],
+          ['G4',1],['G4',1],['E4',1],['G4',1],['F4',1],['D4',1],['C4',2]
+        ]
+      },
+      {
+        id: 5,
+        title: "Peternakan Kakek",
+        category: "Klasik Dunia",
+        emoji: "🐄",
+        color: "#DCFCE7",
+        bpm: 125,
+        lyrics: [
+          "Kakek punya kebun luas, i-a-i-a-o,",
+          "Di kebunnya ada sapi, i-a-i-a-o,",
+          "Dengan moo moo sana, moo moo sini,",
+          "Di sana moo, di sini moo, semua bunyi moo!",
+          "Kakek punya kebun luas, i-a-i-a-o!"
+        ],
+        notes: [
+          ['G4',1],['G4',1],['G4',1],['D4',1],['E4',1],['E4',1],['D4',2],
+          ['B4',1],['B4',1],['A4',1],['A4',1],['G4',3],['D4',1],
+          ['G4',1],['G4',1],['G4',1],['D4',1],['E4',1],['E4',1],['D4',2],
+          ['B4',1],['B4',1],['A4',1],['A4',1],['G4',3],['R',1],
+          ['D4',0.5],['D4',0.5],['G4',1],['G4',1],['G4',1],['D4',0.5],['D4',0.5],['G4',1],['G4',1],['G4',1],
+          ['G4',0.5],['G4',0.5],['G4',1],['G4',0.5],['G4',0.5],['G4',1],['G4',0.5],['G4',0.5],['G4',0.5],['G4',0.5],['G4',1],['G4',1],
+          ['G4',1],['G4',1],['G4',1],['D4',1],['E4',1],['E4',1],['D4',2],
+          ['B4',1],['B4',1],['A4',1],['A4',1],['G4',4]
+        ]
+      },
+      {
+        id: 6,
+        title: "Dayung Perahu",
+        category: "Klasik Dunia",
+        emoji: "⛵",
+        color: "#DBEAFE",
+        bpm: 110,
+        lyrics: [
+          "Dayung, dayung perahumu,",
+          "Mengalir di sungai tenang,",
+          "Riang, riang, riang, riang,",
+          "Hidup bagai mimpi indah!"
+        ],
+        notes: [
+          ['C4',1.5],['C4',1.5],['C4',1],['D4',0.5],['E4',1.5],
+          ['E4',1],['D4',0.5],['E4',1],['F4',0.5],['G4',3],
+          ['C5',0.5],['C5',0.5],['C5',0.5],['G4',0.5],['G4',0.5],['G4',0.5],['E4',0.5],['E4',0.5],['E4',0.5],['C4',0.5],['C4',0.5],['C4',0.5],
+          ['G4',1],['F4',0.5],['E4',1],['D4',0.5],['C4',3]
+        ]
+      },
+      {
+        id: 7,
+        title: "Domba Kecil Ceria",
+        category: "Klasik Dunia",
+        emoji: "🐑",
+        color: "#F3E8FF",
+        bpm: 115,
+        lyrics: [
+          "Rani punya domba putih, domba putih, domba putih,",
+          "Rani punya domba putih, bulunya selembut salju,",
+          "Ke mana saja Rani pergi, selalu ikut bersama,",
+          "Menemani main sepanjang hari dengan ceria!"
+        ],
+        notes: [
+          ['E4',1],['D4',1],['C4',1],['D4',1],['E4',1],['E4',1],['E4',2],
+          ['D4',1],['D4',1],['D4',2],['E4',1],['G4',1],['G4',2],
+          ['E4',1],['D4',1],['C4',1],['D4',1],['E4',1],['E4',1],['E4',1],['E4',1],
+          ['D4',1],['D4',1],['E4',1],['D4',1],['C4',4]
+        ]
+      },
+      {
+        id: 8,
+        title: "Jembatan Kota",
+        category: "Klasik Dunia",
+        emoji: "🌉",
+        color: "#FFEDD5",
+        bpm: 120,
+        lyrics: [
+          "Ayo lewat jembatan megah, jembatan megah, jembatan megah,",
+          "Ayo lewat jembatan megah sambil bernyanyi riang,",
+          "Bangun dengan kayu dan batu, kayu dan batu, kayu dan batu,",
+          "Jembatan kuat dan indah untuk semua!"
+        ],
+        notes: [
+          ['G4',1.5],['A4',0.5],['G4',1],['F4',1],['E4',1],['F4',1],['G4',2],
+          ['D4',1],['E4',1],['F4',2],['E4',1],['F4',1],['G4',2],
+          ['G4',1.5],['A4',0.5],['G4',1],['F4',1],['E4',1],['F4',1],['G4',2],
+          ['D4',2],['G4',2],['E4',1],['C4',3]
+        ]
+      },
+      {
+        id: 9,
+        title: "Bangun Pagi Semangat",
+        category: "Edukasi",
+        emoji: "☀️",
+        color: "#FEF08A",
+        bpm: 115,
+        lyrics: [
+          "Bangun pagi, bangun pagi,",
+          "Sudah siang, sudah siang,",
+          "Mentari bersinar, burung berkicauan,",
+          "Ting tang tung! Ting tang tung!"
+        ],
+        notes: [
+          ['C4',1],['D4',1],['E4',1],['C4',1],['C4',1],['D4',1],['E4',1],['C4',1],
+          ['E4',1],['F4',1],['G4',2],['E4',1],['F4',1],['G4',2],
+          ['G4',0.5],['A4',0.5],['G4',0.5],['F4',0.5],['E4',1],['C4',1],['G4',0.5],['A4',0.5],['G4',0.5],['F4',0.5],['E4',1],['C4',1],
+          ['C4',1],['G3',1],['C4',2],['C4',1],['G3',1],['C4',2]
+        ]
+      },
+      {
+        id: 10,
+        title: "Roda Bis Berputar",
+        category: "Klasik Dunia",
+        emoji: "🚌",
+        color: "#FDE68A",
+        bpm: 125,
+        lyrics: [
+          "Roda bis berputar-putar, putar-putar, putar-putar,",
+          "Roda bis berputar-putar keliling kota!",
+          "Klakson bis berbunyi tin tin, bunyi tin tin, bunyi tin tin,",
+          "Semua penumpang tersenyum senang!"
+        ],
+        notes: [
+          ['G4',1],['C5',1],['C5',0.5],['C5',0.5],['C5',1],['E5',1],['G5',1],['E5',1],['C5',2],
+          ['D5',1],['B4',1],['G4',2],['C5',1],['A4',1],['G4',2],
+          ['G4',1],['C5',1],['C5',0.5],['C5',0.5],['C5',1],['E5',1],['G5',1],['E5',1],['C5',2],
+          ['D5',1],['G4',1],['G4',1],['C5',3]
+        ]
+      },
+      {
+        id: 11,
+        title: "Lima Bebek Kecil",
+        category: "Edukasi",
+        emoji: "🦆",
+        color: "#E0F2FE",
+        bpm: 115,
+        lyrics: [
+          "Lima bebek pergi berenang,",
+          "Melewati bukit yang tenang,",
+          "Ibu bebek memanggil kwek kwek,",
+          "Semua bebek pulang dengan senang!"
+        ],
+        notes: [
+          ['G4',0.5],['G4',0.5],['E4',1],['G4',1],['A4',1],['G4',2],['R',1],
+          ['F4',1],['D4',1],['E4',1],['F4',1],['E4',2],['R',1],
+          ['C4',0.5],['C4',0.5],['E4',1],['G4',1],['C5',1],['A4',1],['F4',1],['D4',2],
+          ['G4',1],['G4',0.5],['F4',0.5],['E4',1],['D4',1],['C4',3]
+        ]
+      },
+      {
+        id: 12,
+        title: "Laba-Laba Mungil",
+        category: "Klasik Dunia",
+        emoji: "🕷️",
+        color: "#FCE7F3",
+        bpm: 115,
+        lyrics: [
+          "Laba-laba mungil memanjat ke atas,",
+          "Turunlah hujan membasahi daun,",
+          "Mentari bersinar mengeringkan air,",
+          "Laba-laba mungil memanjat lagi!"
+        ],
+        notes: [
+          ['G3',0.5],['C4',1],['C4',0.5],['C4',1],['D4',0.5],['E4',1.5],['E4',0.5],['E4',1],['D4',0.5],['C4',1],['D4',0.5],['E4',1],['C4',2],
+          ['E4',1.5],['E4',0.5],['F4',1],['G4',1.5],['G4',1],['F4',0.5],['E4',1],['F4',0.5],['G4',1],['E4',2],
+          ['C4',1.5],['C4',0.5],['D4',1],['E4',1.5],['E4',1],['D4',0.5],['C4',1],['D4',0.5],['E4',1],['C4',2],
+          ['G3',0.5],['G3',0.5],['C4',1],['C4',0.5],['C4',1],['D4',0.5],['E4',1.5],['E4',1],['D4',0.5],['C4',1],['D4',0.5],['E4',1],['C4',2]
+        ]
+      },
+      {
+        id: 13,
+        title: "Embek Si Domba Lucu",
+        category: "Klasik Dunia",
+        emoji: "🐏",
+        color: "#EDE9FE",
+        bpm: 110,
+        lyrics: [
+          "Embek embek domba apakah ada wol?",
+          "Ya tuan, ya tuan, tiga karung penuh,",
+          "Satu untuk ayah, satu untuk ibu,",
+          "Satu untuk anak baik yang suka membantu!",
+          "Embek embek domba apakah ada wol?",
+          "Ya tuan, ya tuan, tiga karung penuh!"
+        ],
+        notes: [
+          ['C4',1],['C4',1],['G4',1],['G4',1],['A4',0.5],['B4',0.5],['C5',0.5],['A4',0.5],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],
+          ['G4',1],['G4',0.5],['G4',0.5],['F4',1],['F4',1],['E4',1],['E4',0.5],['E4',0.5],['D4',2],
+          ['G4',1],['G4',0.5],['G4',0.5],['F4',0.5],['F4',0.5],['F4',0.5],['F4',0.5],['E4',1],['E4',0.5],['E4',0.5],['D4',2],
+          ['C4',1],['C4',1],['G4',1],['G4',1],['A4',0.5],['B4',0.5],['C5',0.5],['A4',0.5],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2]
+        ]
+      },
+      {
+        id: 14,
+        title: "Lonceng Jam Berbunyi",
+        category: "Edukasi",
+        emoji: "⏰",
+        color: "#CFFAFE",
+        bpm: 120,
+        lyrics: [
+          "Tik tok tik tok bunyi jam dinding,",
+          "Tikus kecil berlari keliling,",
+          "Jam berbunyi teng! Satu kali saja,",
+          "Tikus pun melompat turun tertawa!"
+        ],
+        notes: [
+          ['E4',1],['F4',0.5],['G4',1],['F4',0.5],['E4',1],['D4',0.5],['C4',1.5],
+          ['D4',1],['D4',0.5],['E4',1],['F4',0.5],['D4',3],
+          ['E4',1],['F4',0.5],['G4',1],['G4',0.5],['A4',1],['B4',0.5],['C5',1.5],
+          ['G4',1.5],['C5',1.5],['C5',1.5],['R',1.5],
+          ['B4',1],['A4',0.5],['G4',1],['F4',0.5],['E4',1],['D4',0.5],['C4',3]
+        ]
+      },
+      {
+        id: 15,
+        title: "Lima Monyet Kecil",
+        category: "Edukasi",
+        emoji: "🐒",
+        color: "#FEF3C7",
+        bpm: 125,
+        lyrics: [
+          "Lima monyet kecil melompat riang,",
+          "Satu tergelincir aduh aduh sayang,",
+          "Mama menelepon dokter berkata:",
+          "Jangan lompat di kasur ya anak pintar!"
+        ],
+        notes: [
+          ['C4',1],['C4',0.5],['C4',0.5],['E4',1],['G4',1],['A4',1],['A4',1],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],
+          ['G4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',1],['D4',2],
+          ['C4',1],['E4',1],['G4',1],['C5',1],['G4',1],['D4',1],['C4',2]
+        ]
+      },
+      {
+        id: 16,
+        title: "Cublak-Cublak Suweng",
+        category: "Nusantara",
+        emoji: "🥁",
+        color: "#FEE2E2",
+        bpm: 115,
+        lyrics: [
+          "Cublak-cublak suweng,",
+          "Suwenge teng gelenter,",
+          "Mambu ketundhung gudhel,",
+          "Pak empo lera-lere,",
+          "Sapa ngguyu ndhelikake,",
+          "Sir sir pong dhele kopong,",
+          "Sir sir pong dhele kopong!"
+        ],
+        notes: [
+          ['E4',1],['G4',1],['A4',1],['G4',1],['E4',1],['D4',1],['C4',2],
+          ['E4',1],['G4',1],['A4',1],['G4',1],['E4',1],['D4',1],['C4',2],
+          ['D4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['E4',1],['D4',1],
+          ['E4',1],['G4',1],['A4',1],['G4',1],['E4',1],['D4',1],['C4',2],
+          ['C5',1],['C5',1],['A4',1],['G4',1],['A4',1],['G4',1],['E4',2],
+          ['D4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['E4',1],['D4',1],
+          ['D4',1],['E4',1],['G4',1],['E4',1],['D4',1],['C4',3]
+        ]
+      },
+      {
+        id: 17,
+        title: "Gundul-Gundul Pacul",
+        category: "Nusantara",
+        emoji: "🎭",
+        color: "#FFEDD5",
+        bpm: 115,
+        lyrics: [
+          "Gundul-gundul pacul-cul gembelengan,",
+          "Nyunggi-nyunggi wakul-kul gembelengan,",
+          "Wakul ngglimpang segane dadi sak latar,",
+          "Wakul ngglimpang segane dadi sak latar!"
+        ],
+        notes: [
+          ['C4',1],['E4',1],['C4',1],['E4',1],['F4',1],['G4',1],['G4',2],
+          ['B4',1],['C5',1],['B4',1],['C5',1],['B4',1],['G4',2],['R',1],
+          ['C4',1],['E4',1],['C4',1],['E4',1],['F4',1],['G4',1],['G4',2],
+          ['B4',1],['C5',1],['B4',1],['C5',1],['B4',1],['G4',2],['R',1],
+          ['C4',1],['E4',1],['G4',1],['F4',1],['F4',1],['G4',1],['F4',1],['E4',1],
+          ['C4',1],['F4',1],['E4',1],['C4',2],['R',1],
+          ['C4',1],['E4',1],['G4',1],['F4',1],['F4',1],['G4',1],['F4',1],['E4',1],
+          ['C4',1],['F4',1],['E4',1],['C4',2],['R',1]
+        ]
+      },
+      {
+        id: 18,
+        title: "Pok Ame-Ame",
+        category: "Nusantara",
+        emoji: "🦋",
+        color: "#FCE7F3",
+        bpm: 120,
+        lyrics: [
+          "Pok ame-ame,",
+          "Belalang kupu-kupu,",
+          "Siang makan nasi,",
+          "Kalau malam minum susu!"
+        ],
+        notes: [
+          ['G4',1],['E4',1],['G4',1],['E4',1],['G4',1],['A4',1],['G4',2],
+          ['F4',1],['D4',1],['F4',1],['D4',1],['F4',1],['G4',1],['E4',2],
+          ['G4',1],['E4',1],['G4',1],['E4',1],['G4',1],['A4',1],['G4',2],
+          ['F4',1],['D4',1],['F4',1],['D4',1],['E4',1],['D4',1],['C4',2]
+        ]
+      },
+      {
+        id: 19,
+        title: "Burung Kakaktua",
+        category: "Nusantara",
+        emoji: "🦜",
+        color: "#DCFCE7",
+        bpm: 112,
+        lyrics: [
+          "Burung kakaktua,",
+          "Hinggap di jendela,",
+          "Nenek sudah tua,",
+          "Giginya tinggal dua,",
+          "Trek dung trek dung trek dung tra la la,",
+          "Trek dung trek dung trek dung tra la la,",
+          "Burung kakaktua!"
+        ],
+        notes: [
+          ['E4',2],['G4',1],['G4',2],['E4',1],['E4',1],['F4',1],['G4',1],['A4',2],['R',1],
+          ['D4',2],['F4',1],['F4',2],['D4',1],['D4',1],['E4',1],['F4',1],['G4',2],['R',1],
+          ['E4',2],['G4',1],['C5',2],['G4',1],['A4',1],['B4',1],['C5',1],['A4',2],['R',1],
+          ['F4',1],['E4',1],['F4',1],['G4',2],['E4',1],['D4',2],['C4',3],
+          ['G4',1],['G4',1],['E4',1],['E4',1],['G4',2],
+          ['G4',1],['G4',1],['F4',1],['F4',1],['D4',2],
+          ['B4',1],['B4',1],['A4',1],['G4',1],['F4',1],['D4',1],['C4',3]
+        ]
+      },
+      {
+        id: 20,
+        title: "Ayo Bermain & Belajar",
+        category: "Edukasi",
+        emoji: "🌈",
+        color: "#E0E7FF",
+        bpm: 125,
+        lyrics: [
+          "Matahari bersinar terang,",
+          "Hati riang bernyanyi senang,",
+          "Ayo teman bermain bersama,",
+          "Jadi anak ceria dan pintar!"
+        ],
+        notes: [
+          ['C4',1],['E4',1],['G4',1],['C5',1],['A4',1],['G4',1],['E4',2],
+          ['F4',1],['D4',1],['G4',1],['E4',1],['D4',2],['R',2],
+          ['C4',1],['E4',1],['G4',1],['C5',1],['A4',1],['G4',1],['E4',2],
+          ['F4',1],['G4',1],['E4',1],['D4',1],['C4',3],['R',1]
+        ]
+      }
+    ];
+
+    /* ============================================================
+       3. WEB AUDIO SYNTHESIZER & PEMUTAR LAGU
+       ============================================================ */
+    const NOTE_FREQ = {
+      'G3': 196.00, 'A3': 220.00, 'B3': 246.94,
+      'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
+      'C5': 523.25, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46, 'G5': 783.99, 'A5': 880.00
+    };
+
+    let audioCtx = null;
+    let currentFilter = 'all';
+    let favorites = JSON.parse(localStorage.getItem('lagu_ceria_favs') || '[]');
+    let localTracks = [];
+    let currentSongIndex = -1;
+    let isLocalMode = false;
+    let localAudioEl = new Audio();
+
+    let isPlaying = false;
+    let speedMultiplier = 1.0;
+    let instrumentType = 'xylophone';
+    let isShuffle = false;
+    let isRepeatOne = false;
+
+    let compiledTimeline = [];
+    let totalBeats = 0;
+    let currentBeat = 0;
+    let scheduledUpToBeat = -0.01;
+    let lastTickSec = 0;
+    let schedulerTimer = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, startTime, durationSec) {
+      if (!audioCtx || !freq) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (instrumentType === 'xylophone') {
+        osc.type = 'triangle';
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.32, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.max(0.18, durationSec * 0.95));
+      } else if (instrumentType === 'musicbox') {
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.28, startTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.max(0.25, durationSec * 1.1));
+      } else {
+        osc.type = 'sine';
+        const osc2 = audioCtx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+        const gain2 = audioCtx.createGain();
+        gain2.gain.setValueAtTime(0.08, startTime);
+        gain2.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec * 0.7);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(startTime);
+        osc2.stop(startTime + durationSec);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.28, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec);
+      }
+
+      osc.frequency.setValueAtTime(freq, startTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + durationSec + 0.05);
+    }
+
+    function playBass(freq, startTime, durationSec) {
+      if (!audioCtx || !freq) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq / 2, startTime);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.10, startTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + durationSec + 0.05);
+    }
+
+    function compileSong(song) {
+      compiledTimeline = [];
+      let beatCursor = 0;
+      song.notes.forEach(([noteName, dur]) => {
+        compiledTimeline.push({
+          freq: noteName === 'R' ? null : NOTE_FREQ[noteName],
+          startBeat: beatCursor,
+          durationBeats: dur
+        });
+        beatCursor += dur;
+      });
+      totalBeats = beatCursor;
+    }
+
+    function formatTime(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function playSong(index, isLocal = false) {
+      initAudioContext();
+      stopAllAudio();
+
+      currentSongIndex = index;
+      isLocalMode = isLocal;
+
+      if (isLocal) {
+        const track = localTracks[index];
+        localAudioEl.src = track.url;
+        localAudioEl.playbackRate = speedMultiplier;
+        localAudioEl.play();
+        isPlaying = true;
+        updatePlayerUI(track.title, 'File MP3 HP Sendiri', '🎧', '#E0F2FE', ['Memutar file audio dari perangkat Anda 🎵']);
+        return;
+      }
+
+      const song = SONGS[index];
+      compileSong(song);
+      currentBeat = 0;
+      scheduledUpToBeat = -0.001;
+      isPlaying = true;
+      lastTickSec = audioCtx.currentTime;
+
+      updatePlayerUI(song.title, song.category, song.emoji, song.color, song.lyrics);
+      startScheduler();
+      renderSongs();
+    }
+
+    function startScheduler() {
+      if (schedulerTimer) clearInterval(schedulerTimer);
+      schedulerTimer = setInterval(() => {
+        if (!isPlaying || isLocalMode) return;
+
+        const song = SONGS[currentSongIndex];
+        const secPerBeat = 60 / (song.bpm * speedMultiplier);
+        const now = audioCtx.currentTime;
+        const deltaSec = now - lastTickSec;
+        lastTickSec = now;
+
+        currentBeat += deltaSec / secPerBeat;
+        const lookaheadBeat = currentBeat + (0.12 / secPerBeat);
+
+        for (let i = 0; i < compiledTimeline.length; i++) {
+          const item = compiledTimeline[i];
+          if (item.startBeat > scheduledUpToBeat && item.startBeat <= lookaheadBeat) {
+            const offsetSec = Math.max(0, (item.startBeat - currentBeat) * secPerBeat);
+            const durSec = item.durationBeats * secPerBeat;
+            if (item.freq) {
+              playTone(item.freq, now + offsetSec, durSec);
+              if (Math.floor(item.startBeat) % 2 === 0) {
+                playBass(item.freq, now + offsetSec, durSec * 1.4);
+              }
+            }
+            scheduledUpToBeat = item.startBeat;
+          }
+        }
+
+        // Update Progress & Karaoke Lyric
+        const ratio = Math.min(1, currentBeat / totalBeats);
+        document.getElementById('progress-fill').style.width = `${ratio * 100}%`;
+        document.getElementById('time-elapsed').textContent = formatTime(currentBeat * secPerBeat);
+        document.getElementById('time-total').textContent = formatTime(totalBeats * secPerBeat);
+
+        const activeLineIdx = Math.min(
+          song.lyrics.length - 1,
+          Math.floor(ratio * song.lyrics.length)
+        );
+        highlightLyricLine(activeLineIdx);
+
+        if (currentBeat >= totalBeats + 0.3) {
+          if (isRepeatOne) {
+            currentBeat = 0;
+            scheduledUpToBeat = -0.001;
+          } else {
+            nextSong();
+          }
+        }
+      }, 30);
+    }
+
+    function stopAllAudio() {
+      if (schedulerTimer) clearInterval(schedulerTimer);
+      localAudioEl.pause();
+      isPlaying = false;
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      if (isLocalMode) localAudioEl.pause();
+      syncPlayIcons();
+    }
+
+    function togglePlay() {
+      if (currentSongIndex === -1) {
+        playSong(0);
+        return;
+      }
+      initAudioContext();
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        isPlaying = true;
+        if (isLocalMode) {
+          localAudioEl.play();
+        } else {
+          lastTickSec = audioCtx.currentTime;
+          scheduledUpToBeat = currentBeat - 0.001;
+          startScheduler();
+        }
+        syncPlayIcons();
+      }
+    }
+
+    function nextSong() {
+      if (isLocalMode) {
+        const nextIdx = (currentSongIndex + 1) % localTracks.length;
+        playSong(nextIdx, true);
+        return;
+      }
+      let nextIdx;
+      if (isShuffle) {
+        nextIdx = Math.floor(Math.random() * SONGS.length);
+      } else {
+        nextIdx = (currentSongIndex + 1) % SONGS.length;
+      }
+      playSong(nextIdx, false);
+    }
+
+    function prevSong() {
+      if (isLocalMode) {
+        const prevIdx = (currentSongIndex - 1 + localTracks.length) % localTracks.length;
+        playSong(prevIdx, true);
+        return;
+      }
+      const prevIdx = (currentSongIndex - 1 + SONGS.length) % SONGS.length;
+      playSong(prevIdx, false);
+    }
+
+    function seekAudio(event) {
+      if (currentSongIndex === -1) return;
+      const bar = document.getElementById('progress-bar');
+      const rect = bar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      if (isLocalMode && localAudioEl.duration) {
+        localAudioEl.currentTime = ratio * localAudioEl.duration;
+      } else {
+        currentBeat = ratio * totalBeats;
+        scheduledUpToBeat = currentBeat - 0.001;
+      }
+    }
+
+    localAudioEl.addEventListener('timeupdate', () => {
+      if (!isLocalMode || !localAudioEl.duration) return;
+      const ratio = localAudioEl.currentTime / localAudioEl.duration;
+      document.getElementById('progress-fill').style.width = `${ratio * 100}%`;
+      document.getElementById('time-elapsed').textContent = formatTime(localAudioEl.currentTime);
+      document.getElementById('time-total').textContent = formatTime(localAudioEl.duration);
+    });
+    localAudioEl.addEventListener('ended', () => {
+      if (isRepeatOne) { localAudioEl.currentTime = 0; localAudioEl.play(); }
+      else nextSong();
+    });
+
+    /* ============================================================
+       4. UI RENDERING & KONTROL
+       ============================================================ */
+    function updatePlayerUI(title, category, emoji, color, lyrics) {
+      document.getElementById('mini-player').style.display = 'flex';
+      document.getElementById('mini-emoji').textContent = emoji;
+      document.getElementById('mini-title').textContent = title;
+      document.getElementById('mini-sub').textContent = `${category} • Ketuk untuk lirik`;
+
+      document.getElementById('fp-emoji-box').textContent = emoji;
+      document.getElementById('fp-emoji-box').style.background = color;
+      document.getElementById('fp-title').textContent = title;
+      document.getElementById('fp-cat').textContent = category;
+
+      const lyricsBox = document.getElementById('lyrics-box');
+      lyricsBox.innerHTML = lyrics.map((line, i) =>
+        `<div class="lyric-line ${i === 0 ? 'active' : ''}" id="lyric-${i}">${line}</div>`
+      ).join('');
+
+      updateFavButtonInPlayer();
+      syncPlayIcons();
+    }
+
+    function highlightLyricLine(idx) {
+      const lines = document.querySelectorAll('.lyric-line');
+      lines.forEach((el, i) => {
+        if (i === idx) {
+          if (!el.classList.contains('active')) {
+            el.classList.add('active');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    function syncPlayIcons() {
+      const icon = isPlaying ? '⏸' : '▶';
+      document.getElementById('mini-play-btn').textContent = icon;
+      document.getElementById('fp-play-btn').textContent = icon;
+      document.getElementById('mini-emoji').classList.toggle('dancing', isPlaying);
+      document.getElementById('fp-emoji-box').classList.toggle('dancing', isPlaying);
+    }
+
+    function setFilter(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll('.controls-strip .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderSongs();
+    }
+
+    function toggleFav(songId, e) {
+      e.stopPropagation();
+      if (favorites.includes(songId)) {
+        favorites = favorites.filter(id => id !== songId);
+      } else {
+        favorites.push(songId);
+      }
+      localStorage.setItem('lagu_ceria_favs', JSON.stringify(favorites));
+      renderSongs();
+      updateFavButtonInPlayer();
+    }
+
+    function toggleCurrentFav() {
+      if (isLocalMode || currentSongIndex === -1) return;
+      const id = SONGS[currentSongIndex].id;
+      if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+      else favorites.push(id);
+      localStorage.setItem('lagu_ceria_favs', JSON.stringify(favorites));
+      renderSongs();
+      updateFavButtonInPlayer();
+    }
+
+    function updateFavButtonInPlayer() {
+      const btn = document.getElementById('fp-fav-btn');
+      if (isLocalMode || currentSongIndex === -1) { btn.style.display = 'none'; return; }
+      btn.style.display = 'inline-block';
+      const id = SONGS[currentSongIndex].id;
+      btn.textContent = favorites.includes(id) ? '❤️' : '🤍';
+    }
+
+    function changeInstrument(val) { instrumentType = val; }
+
+    function setSpeed(val, btn) {
+      speedMultiplier = val;
+      if (isLocalMode) localAudioEl.playbackRate = val;
+      document.querySelectorAll('.speed-row .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      document.getElementById('shuffle-btn').classList.toggle('active', isShuffle);
+    }
+
+    function toggleRepeat() {
+      isRepeatOne = !isRepeatOne;
+      document.getElementById('repeat-btn').classList.toggle('active', isRepeatOne);
+    }
+
+    function openFullPlayer() { document.getElementById('full-player').classList.add('open'); }
+    function closeFullPlayer() { document.getElementById('full-player').classList.remove('open'); }
+
+    function handleLocalAudio(event) {
+      const files = Array.from(event.target.files);
+      files.forEach(file => {
+        localTracks.push({
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          url: URL.createObjectURL(file)
+        });
+      });
+      renderSongs();
+      if (files.length > 0) playSong(localTracks.length - files.length, true);
+    }
+
+    function renderSongs() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const grid = document.getElementById('song-grid');
+      let html = '';
+
+      const filtered = SONGS.filter(s => {
+        const matchSearch = s.title.toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
+        const matchCat =
+          currentFilter === 'all' ? true :
+          currentFilter === 'fav' ? favorites.includes(s.id) :
+          s.category === currentFilter;
+        return matchSearch && matchCat;
+      });
+
+      filtered.forEach(song => {
+        const idx = SONGS.findIndex(x => x.id === song.id);
+        const activeClass = (!isLocalMode && currentSongIndex === idx) ? 'playing' : '';
+        const isFav = favorites.includes(song.id);
+        html += `
+          <div class="song-card ${activeClass}" onclick="playSong(${idx}, false)">
+            <div class="song-avatar" style="background:${song.color}">
+              <span class="song-num">${song.id}</span>
+              ${song.emoji}
+            </div>
+            <div class="song-info">
+              <div class="song-title">${song.title}</div>
+              <p class="song-meta">${song.category} • ${song.lyrics.length} baris lirik</p>
+            </div>
+            <button class="fav-btn" onclick="toggleFav(${song.id}, event)">${isFav ? '❤️' : '🤍'}</button>
+          </div>
+        `;
+      });
+
+      localTracks.forEach((track, lIdx) => {
+        if (currentFilter === 'all' && track.title.toLowerCase().includes(q)) {
+          const activeClass = (isLocalMode && currentSongIndex === lIdx) ? 'playing' : '';
+          html += `
+            <div class="song-card ${activeClass}" onclick="playSong(${lIdx}, true)">
+              <div class="song-avatar" style="background:#E0F2FE">🎧</div>
+              <div class="song-info">
+                <div class="song-title">${track.title}</div>
+                <p class="song-meta">Audio HP Sendiri</p>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      if (!html) {
+        html = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:#64748B; font-weight:700;">Lagu tidak ditemukan 🎵</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    renderSongs();
+
+    /* ============================================================
+       5. PWA SERVICE WORKER & ANDROID INSTALL PROMPT
+       ============================================================ */
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwa-install-btn').style.display = 'block';
+    });
+
+    async function triggerPWAInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('pwa-install-btn').style.display = 'none';
+      closeModal('install-modal');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
